@@ -1,0 +1,1438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ECG™ SPICA Founder Score™</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy:       #0D1B2A;
+  --navy-2:     #162235;
+  --navy-3:     #1E2F45;
+  --navy-4:     #263852;
+  --gold:       #C9A84C;
+  --gold-light: #E8C97A;
+  --gold-dim:   rgba(201,168,76,0.12);
+  --gold-border:rgba(201,168,76,0.28);
+  --cream:      #F5F0E8;
+  --text-pri:   #F0EAD8;
+  --text-sec:   rgba(240,234,216,0.60);
+  --text-muted: rgba(240,234,216,0.35);
+  --border:     rgba(240,234,216,0.07);
+  --border-mid: rgba(240,234,216,0.14);
+  --red:        #C45C5C;
+  --red-bg:     rgba(196,92,92,0.11);
+  --amber:      #C4943A;
+  --amber-bg:   rgba(196,148,58,0.11);
+  --green:      #5C9E6A;
+  --green-bg:   rgba(92,158,106,0.11);
+  --sky:        #4A90C4;
+  --sky-bg:     rgba(74,144,196,0.11);
+  --r:          12px;
+  --r-sm:       7px;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+
+body{
+  font-family:'Instrument Sans',sans-serif;
+  background:var(--navy);
+  color:var(--text-pri);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+body::before{
+  content:'';position:fixed;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events:none;z-index:0;opacity:0.55;
+}
+
+.shell{
+  position:relative;z-index:1;
+  max-width:760px;margin:0 auto;
+  padding:0 24px 100px;
+}
+
+/* ─── TOP BAR ─── */
+.top-bar{
+  display:flex;align-items:center;
+  justify-content:space-between;
+  padding:32px 0 0;margin-bottom:52px;
+}
+.ecg-logo{
+  font-family:'Cormorant Garamond',serif;
+  font-size:22px;font-weight:500;
+  letter-spacing:0.08em;color:var(--text-pri);
+}
+.ecg-logo span{color:var(--gold);}
+.mode-pill{
+  display:flex;gap:2px;
+  background:var(--navy-3);
+  border:1px solid var(--border-mid);
+  border-radius:20px;padding:3px;
+}
+.mode-pill button{
+  border:none;border-radius:17px;padding:5px 16px;
+  font-size:11px;font-weight:600;letter-spacing:0.04em;
+  cursor:pointer;transition:all 0.2s;
+  font-family:'Instrument Sans',sans-serif;
+}
+.mode-pill button.active{
+  background:var(--gold);color:var(--navy);
+}
+.mode-pill button:not(.active){
+  background:transparent;color:var(--text-muted);
+}
+
+/* ─── PROGRESS BAR ─── */
+.progress-wrap{margin-bottom:40px;}
+.progress-rail{
+  height:3px;background:var(--border);
+  border-radius:2px;overflow:hidden;
+}
+.progress-fill{
+  height:100%;background:linear-gradient(90deg,var(--gold),var(--gold-light));
+  border-radius:2px;transition:width 0.5s ease;width:0%;
+}
+.progress-label{
+  font-size:11px;color:var(--text-muted);
+  letter-spacing:0.06em;text-transform:uppercase;
+  margin-top:8px;display:flex;
+  justify-content:space-between;
+}
+
+/* ─── SCREENS ─── */
+.screen{display:none;}
+.screen.active{display:block;}
+
+/* ─── INTRO ─── */
+.intro-eyebrow{
+  font-size:11px;letter-spacing:0.12em;text-transform:uppercase;
+  color:var(--gold);font-weight:600;margin-bottom:16px;
+}
+.intro-headline{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(36px,6vw,58px);
+  font-weight:600;line-height:1.08;
+  color:var(--text-pri);margin-bottom:20px;
+}
+.intro-headline em{color:var(--gold);font-style:italic;}
+.intro-body{
+  font-size:15px;line-height:1.75;
+  color:var(--text-sec);max-width:580px;
+  margin-bottom:36px;
+}
+
+/* SPICA acronym display */
+.spica-grid{
+  display:grid;grid-template-columns:repeat(5,1fr);
+  gap:10px;margin-bottom:40px;
+}
+.spica-card{
+  background:var(--navy-3);
+  border:1px solid var(--border-mid);
+  border-top:2px solid var(--gold-border);
+  border-radius:var(--r-sm);
+  padding:14px 12px;
+  text-align:center;
+}
+.spica-letter{
+  font-family:'Cormorant Garamond',serif;
+  font-size:28px;font-weight:700;
+  color:var(--gold);line-height:1;
+  margin-bottom:4px;
+}
+.spica-word{
+  font-size:9px;font-weight:700;
+  text-transform:uppercase;letter-spacing:0.10em;
+  color:var(--text-muted);margin-bottom:3px;
+}
+.spica-wt{
+  font-size:11px;color:var(--text-sec);
+  font-family:'Courier New',monospace;
+}
+
+.stat-row{
+  display:flex;gap:24px;margin-bottom:36px;
+  padding:16px 20px;
+  background:var(--gold-dim);
+  border:1px solid var(--gold-border);
+  border-radius:var(--r-sm);
+}
+.stat-item{text-align:center;}
+.stat-n{
+  font-family:'Cormorant Garamond',serif;
+  font-size:26px;font-weight:600;color:var(--gold);
+  line-height:1;
+}
+.stat-l{
+  font-size:10px;color:var(--text-muted);
+  text-transform:uppercase;letter-spacing:0.07em;
+  margin-top:3px;
+}
+
+.cta-btn{
+  display:inline-flex;align-items:center;gap:10px;
+  background:var(--gold);color:var(--navy);
+  font-family:'Instrument Sans',sans-serif;
+  font-size:14px;font-weight:700;
+  letter-spacing:0.03em;
+  border:none;border-radius:var(--r-sm);
+  padding:14px 32px;cursor:pointer;
+  transition:all 0.2s;
+}
+.cta-btn:hover{background:var(--gold-light);transform:translateY(-1px);}
+.cta-btn.secondary{
+  background:transparent;
+  border:1px solid var(--border-mid);
+  color:var(--text-sec);
+  font-weight:500;
+}
+.cta-btn.secondary:hover{
+  border-color:var(--gold-border);
+  color:var(--text-pri);transform:none;
+}
+
+/* ─── QUESTION SCREEN ─── */
+.q-section-label{
+  font-size:11px;letter-spacing:0.10em;text-transform:uppercase;
+  color:var(--gold);font-weight:600;
+  margin-bottom:10px;
+  display:flex;align-items:center;gap:10px;
+}
+.q-section-divider{
+  flex:1;height:1px;background:var(--gold-border);opacity:0.4;
+}
+.q-number{
+  font-family:'Cormorant Garamond',serif;
+  font-size:13px;color:var(--text-muted);
+  margin-bottom:10px;
+}
+.q-text{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(22px,4vw,30px);
+  font-weight:500;line-height:1.3;
+  color:var(--text-pri);
+  margin-bottom:8px;
+}
+.q-context{
+  font-size:13px;color:var(--text-muted);
+  line-height:1.6;margin-bottom:28px;
+}
+.options-grid{
+  display:flex;flex-direction:column;gap:8px;
+  margin-bottom:32px;
+}
+.opt-btn{
+  width:100%;text-align:left;
+  background:var(--navy-3);
+  border:1px solid var(--border-mid);
+  border-radius:var(--r-sm);
+  padding:14px 18px;cursor:pointer;
+  transition:all 0.18s;
+  font-family:'Instrument Sans',sans-serif;
+}
+.opt-btn:hover{
+  border-color:var(--gold-border);
+  background:var(--gold-dim);
+  transform:translateX(3px);
+}
+.opt-btn.selected{
+  border-color:var(--gold);
+  background:var(--gold-dim);
+}
+.opt-label{
+  font-size:14px;font-weight:500;
+  color:var(--text-pri);display:block;
+  margin-bottom:2px;
+}
+.opt-desc{
+  font-size:12px;color:var(--text-muted);
+  display:block;line-height:1.5;
+}
+.opt-pts{
+  float:right;
+  font-family:'Courier New',monospace;
+  font-size:11px;color:var(--text-muted);
+  margin-top:2px;
+}
+
+/* Advisor input variant */
+.advisor-input-wrap{margin-bottom:28px;}
+.advisor-label{
+  font-size:11px;color:var(--text-muted);
+  text-transform:uppercase;letter-spacing:0.07em;
+  margin-bottom:6px;display:block;
+}
+.advisor-input{
+  width:100%;background:var(--navy-3);
+  border:1px solid var(--border-mid);
+  border-radius:var(--r-sm);
+  padding:10px 14px;
+  color:var(--text-pri);font-size:13px;
+  font-family:'Instrument Sans',sans-serif;
+  outline:none;transition:border-color 0.15s;
+}
+.advisor-input:focus{border-color:var(--gold-border);}
+
+.nav-row{
+  display:flex;gap:10px;align-items:center;
+  margin-top:16px;
+}
+.nav-back{
+  background:transparent;border:1px solid var(--border);
+  color:var(--text-muted);border-radius:var(--r-sm);
+  padding:10px 18px;font-size:12px;
+  font-family:'Instrument Sans',sans-serif;
+  cursor:pointer;transition:all 0.15s;
+}
+.nav-back:hover{border-color:var(--border-mid);color:var(--text-sec);}
+
+/* ─── LOADING ─── */
+.loading-center{
+  text-align:center;padding:80px 0;
+}
+.loading-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:28px;font-weight:500;
+  color:var(--text-pri);margin-bottom:10px;
+}
+.loading-sub{
+  font-size:13px;color:var(--text-muted);
+  margin-bottom:40px;
+}
+.spinner{
+  display:flex;justify-content:center;gap:8px;
+}
+.spinner span{
+  width:8px;height:8px;border-radius:50%;
+  background:var(--gold);
+  animation:bounce 1s ease-in-out infinite;
+}
+.spinner span:nth-child(2){animation-delay:0.15s;}
+.spinner span:nth-child(3){animation-delay:0.30s;}
+.spinner span:nth-child(4){animation-delay:0.45s;}
+.spinner span:nth-child(5){animation-delay:0.60s;}
+@keyframes bounce{
+  0%,80%,100%{transform:scale(0.7);opacity:0.3}
+  40%{transform:scale(1.2);opacity:1}
+}
+#loading-msg{
+  font-size:13px;color:var(--text-muted);
+  margin-top:24px;min-height:20px;
+  transition:opacity 0.3s;
+}
+
+/* ─── RESULTS ─── */
+.results-hero{
+  background:linear-gradient(135deg,var(--navy-3),var(--navy-2));
+  border:1px solid var(--border-mid);
+  border-radius:var(--r);
+  padding:36px 32px 32px;
+  margin-bottom:20px;
+}
+.r-eyebrow{
+  font-size:11px;letter-spacing:0.12em;text-transform:uppercase;
+  color:var(--gold);font-weight:600;margin-bottom:12px;
+}
+.r-archetype{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(26px,5vw,40px);
+  font-weight:700;color:var(--text-pri);
+  line-height:1.1;margin-bottom:6px;
+}
+.r-tagline{
+  font-size:14px;color:var(--text-sec);
+  line-height:1.6;margin-bottom:28px;
+  max-width:500px;
+}
+.score-row{
+  display:flex;align-items:flex-end;gap:20px;
+  flex-wrap:wrap;
+}
+.score-big{
+  font-family:'Cormorant Garamond',serif;
+  font-size:72px;font-weight:700;
+  line-height:0.9;
+}
+.score-denom{
+  font-size:24px;color:var(--text-muted);
+  font-weight:400;
+}
+.band-badge{
+  display:inline-flex;align-items:center;
+  padding:5px 14px;border-radius:20px;
+  font-size:11px;font-weight:700;
+  letter-spacing:0.08em;text-transform:uppercase;
+  border:1px solid;
+}
+
+/* ─── CATEGORY BREAKDOWN ─── */
+.breakdown-grid{
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:10px;margin-bottom:20px;
+}
+.cat-card{
+  background:var(--navy-3);
+  border:1px solid var(--border);
+  border-radius:var(--r-sm);
+  padding:14px 16px;
+}
+.cat-header{
+  display:flex;justify-content:space-between;
+  align-items:flex-start;margin-bottom:10px;
+}
+.cat-label{
+  font-size:10px;font-weight:700;
+  text-transform:uppercase;letter-spacing:0.08em;
+  color:var(--gold);
+}
+.cat-score{
+  font-family:'Cormorant Garamond',serif;
+  font-size:22px;font-weight:700;line-height:1;
+}
+.cat-name{
+  font-size:13px;font-weight:600;
+  color:var(--text-pri);margin-bottom:4px;
+}
+.cat-desc{
+  font-size:11px;color:var(--text-muted);
+  line-height:1.5;
+}
+.cat-bar{
+  height:4px;background:var(--border);
+  border-radius:2px;overflow:hidden;
+  margin-top:10px;
+}
+.cat-bar-fill{
+  height:100%;border-radius:2px;
+  transition:width 0.8s ease;
+}
+
+/* ─── INTELLIGENCE BRIEF ─── */
+.brief-card{
+  background:var(--navy-2);
+  border:1px solid var(--border-mid);
+  border-left:3px solid var(--gold);
+  border-radius:var(--r);
+  padding:28px 28px 24px;
+  margin-bottom:20px;
+}
+.brief-eyebrow{
+  font-size:10px;letter-spacing:0.12em;text-transform:uppercase;
+  color:var(--gold);font-weight:700;margin-bottom:12px;
+}
+.brief-text{
+  font-size:14px;line-height:1.85;
+  color:var(--text-sec);
+}
+.brief-text.typing::after{
+  content:'|';color:var(--gold);
+  animation:blink 0.7s step-end infinite;
+}
+@keyframes blink{50%{opacity:0}}
+
+/* ─── EXPOSURE TABLE ─── */
+.exposure-table{
+  background:var(--navy-3);
+  border:1px solid var(--border);
+  border-radius:var(--r);
+  overflow:hidden;margin-bottom:20px;
+}
+.exposure-row{
+  display:grid;
+  grid-template-columns:180px 1fr 120px;
+  gap:16px;align-items:center;
+  padding:12px 18px;
+  border-bottom:1px solid var(--border);
+  transition:background 0.15s;
+}
+.exposure-row:last-child{border-bottom:none;}
+.exposure-row:hover{background:var(--navy-4);}
+.exp-domain{font-size:12px;color:var(--text-sec);font-weight:500;}
+.exp-finding{font-size:12px;color:var(--text-muted);line-height:1.4;}
+.exp-solution{
+  font-size:11px;font-weight:600;
+  text-align:right;
+  font-family:'Courier New',monospace;
+}
+
+/* ─── COPILOT EXPORT ─── */
+.export-card{
+  background:linear-gradient(135deg,rgba(201,168,76,0.08),rgba(201,168,76,0.04));
+  border:1px solid var(--gold-border);
+  border-radius:var(--r);
+  padding:24px 26px;
+  margin-bottom:20px;
+}
+.export-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:20px;font-weight:600;
+  color:var(--text-pri);margin-bottom:6px;
+}
+.export-sub{
+  font-size:13px;color:var(--text-muted);
+  line-height:1.6;margin-bottom:18px;
+  max-width:480px;
+}
+.export-row{
+  display:flex;gap:10px;flex-wrap:wrap;
+}
+.export-sent{
+  font-size:12px;color:var(--green);
+  display:flex;align-items:center;gap:6px;
+  margin-top:10px;
+}
+
+/* ─── CTA FINAL ─── */
+.final-cta{
+  text-align:center;padding:40px 0;
+}
+.final-cta-text{
+  font-family:'Cormorant Garamond',serif;
+  font-size:24px;font-weight:500;
+  color:var(--text-pri);margin-bottom:8px;
+}
+.final-cta-sub{
+  font-size:13px;color:var(--text-muted);
+  line-height:1.6;margin-bottom:24px;
+}
+
+/* Responsive */
+@media(max-width:600px){
+  .spica-grid{grid-template-columns:1fr 1fr;}
+  .breakdown-grid{grid-template-columns:1fr;}
+  .exposure-row{grid-template-columns:1fr;gap:4px;}
+  .exp-solution{text-align:left;}
+  .stat-row{gap:14px;}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- TOP BAR -->
+  <div class="top-bar">
+    <div class="ecg-logo">ECG<span>™</span></div>
+    <div class="mode-pill">
+      <button id="btn-founder" class="active" onclick="setMode('founder')">Founder</button>
+      <button id="btn-advisor" onclick="setMode('advisor')">Advisor-Led</button>
+    </div>
+  </div>
+
+  <!-- PROGRESS -->
+  <div class="progress-wrap" id="progress-wrap" style="display:none">
+    <div class="progress-rail"><div class="progress-fill" id="progress-fill"></div></div>
+    <div class="progress-label">
+      <span id="progress-label">Assessment in progress</span>
+      <span id="progress-count"></span>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════ -->
+  <!-- SCREEN: INTRO                                  -->
+  <!-- ══════════════════════════════════════════════ -->
+  <div class="screen active" id="screen-intro">
+    <div class="intro-eyebrow">ECG Founder Intelligence</div>
+    <h1 class="intro-headline">
+      Five structural questions.<br>
+      <em>One number that changes the conversation.</em>
+    </h1>
+    <p class="intro-body" id="intro-body">
+      The SPICA Founder Score™ measures the structural readiness of your business for transition —
+      not whether you want to sell, but whether your enterprise is architecturally prepared.
+      Eight minutes. Five domains. A score that tells you exactly where the risk lives.
+    </p>
+
+    <div class="spica-grid">
+      <div class="spica-card">
+        <div class="spica-letter">S</div>
+        <div class="spica-word">Succession</div>
+        <div class="spica-wt">25 pts</div>
+      </div>
+      <div class="spica-card">
+        <div class="spica-letter">P</div>
+        <div class="spica-word">Partner Stability</div>
+        <div class="spica-wt">20 pts</div>
+      </div>
+      <div class="spica-card">
+        <div class="spica-letter">I</div>
+        <div class="spica-word">Incentive Arch.</div>
+        <div class="spica-wt">15 pts</div>
+      </div>
+      <div class="spica-card">
+        <div class="spica-letter">C</div>
+        <div class="spica-word">Capital Indep.</div>
+        <div class="spica-wt">20 pts</div>
+      </div>
+      <div class="spica-card">
+        <div class="spica-letter">A</div>
+        <div class="spica-word">Advisory Align.</div>
+        <div class="spica-wt">20 pts</div>
+      </div>
+    </div>
+
+    <div class="stat-row">
+      <div class="stat-item"><div class="stat-n">8</div><div class="stat-l">minutes</div></div>
+      <div class="stat-item"><div class="stat-n">17</div><div class="stat-l">questions</div></div>
+      <div class="stat-item"><div class="stat-n">5</div><div class="stat-l">domains</div></div>
+      <div class="stat-item"><div class="stat-n">1</div><div class="stat-l">score</div></div>
+    </div>
+
+    <div id="advisor-context" style="display:none;margin-bottom:24px;">
+      <div style="background:var(--navy-3);border:1px solid var(--gold-border);border-radius:var(--r-sm);padding:16px 20px;">
+        <div style="font-size:11px;color:var(--gold);text-transform:uppercase;letter-spacing:0.08em;font-weight:600;margin-bottom:10px;">Advisor Mode — Client Context</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div>
+            <label class="advisor-label">Client Name</label>
+            <input class="advisor-input" id="ctx-name" placeholder="John Smith" type="text">
+          </div>
+          <div>
+            <label class="advisor-label">Company</label>
+            <input class="advisor-input" id="ctx-company" placeholder="Acme Manufacturing" type="text">
+          </div>
+          <div>
+            <label class="advisor-label">Revenue (approx.)</label>
+            <input class="advisor-input" id="ctx-revenue" placeholder="$12,000,000" type="text">
+          </div>
+          <div>
+            <label class="advisor-label">Industry</label>
+            <input class="advisor-input" id="ctx-industry" placeholder="Manufacturing" type="text">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:12px;flex-wrap:wrap;">
+      <button class="cta-btn" onclick="startAssessment()">Begin Assessment →</button>
+    </div>
+
+    <p style="font-size:11px;color:var(--text-muted);margin-top:20px;line-height:1.6;">
+      ECG Executive Capital Governance™ · SPICA Founder Score™ · Confidential
+    </p>
+  </div>
+
+  <!-- ══════════════════════════════════════════════ -->
+  <!-- SCREEN: QUESTION                               -->
+  <!-- ══════════════════════════════════════════════ -->
+  <div class="screen" id="screen-question">
+    <div class="q-section-label">
+      <span id="q-section-name">Succession Readiness</span>
+      <div class="q-section-divider"></div>
+    </div>
+    <div class="q-number" id="q-number">Question 1 of 17</div>
+    <div class="q-text" id="q-text">Loading…</div>
+    <div class="q-context" id="q-context"></div>
+    <div class="options-grid" id="options-grid"></div>
+    <div class="nav-row">
+      <button class="nav-back" id="btn-back" onclick="goBack()">← Back</button>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════ -->
+  <!-- SCREEN: LOADING                                -->
+  <!-- ══════════════════════════════════════════════ -->
+  <div class="screen" id="screen-loading">
+    <div class="loading-center">
+      <div class="loading-title">Calculating SPICA Founder Score™</div>
+      <div class="loading-sub">Analyzing structural readiness across five governance domains…</div>
+      <div class="spinner">
+        <span></span><span></span><span></span><span></span><span></span>
+      </div>
+      <div id="loading-msg">Mapping succession architecture…</div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════ -->
+  <!-- SCREEN: RESULTS                                -->
+  <!-- ══════════════════════════════════════════════ -->
+  <div class="screen" id="screen-results">
+
+    <!-- Hero -->
+    <div class="results-hero">
+      <div class="r-eyebrow">SPICA Founder Score™</div>
+      <div class="r-archetype" id="r-archetype">Transition Ready</div>
+      <div class="r-tagline" id="r-tagline">Your enterprise is structurally prepared for transition.</div>
+      <div class="score-row">
+        <div class="score-big" id="r-score" style="color:var(--green)">—</div>
+        <div>
+          <span class="band-badge" id="r-band">—</span>
+          <div style="margin-top:10px;font-size:12px;color:var(--text-muted);">
+            SPICA Score™ · 100 = Transition Ready
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Category breakdown (5 cards) -->
+    <div style="font-size:11px;color:var(--gold);text-transform:uppercase;letter-spacing:0.10em;font-weight:600;margin-bottom:12px;">Five-Domain Breakdown</div>
+    <div class="breakdown-grid" id="breakdown-grid"></div>
+
+    <!-- Founder Intelligence Brief -->
+    <div class="brief-card">
+      <div class="brief-eyebrow">Founder Intelligence Brief</div>
+      <div class="brief-text typing" id="r-brief">Generating analysis…</div>
+    </div>
+
+    <!-- Exposure & solution table -->
+    <div style="font-size:11px;color:var(--gold);text-transform:uppercase;letter-spacing:0.10em;font-weight:600;margin-bottom:12px;">Structural Exposure Summary</div>
+    <div class="exposure-table" id="exposure-table"></div>
+
+    <!-- Co-Pilot Export -->
+    <div class="export-card" id="export-card">
+      <div class="export-title">Send to ECG Diagnostic Co-Pilot™</div>
+      <div class="export-sub">
+        SPICA scores map to KERA domain pre-fills. Your Founder Intelligence Brief and structural exposures load automatically into the Co-Pilot's diagnostic engine — saving 15 minutes of data entry.
+      </div>
+      <div style="font-size:11px;color:var(--text-muted);margin-bottom:16px;">
+        What transfers:
+        <span style="color:var(--gold);margin-left:4px;">SPICA → KERA domain scores · Founder Intelligence Brief · Structural exposure flags · Context fields</span>
+      </div>
+      <div class="export-row">
+        <button class="cta-btn" id="btn-export" onclick="exportToCopilot()">Send to Co-Pilot →</button>
+        <button class="cta-btn secondary" onclick="bookCall()">Schedule Advisory Session</button>
+      </div>
+      <div class="export-sent" id="export-sent" style="display:none;">
+        <span>✓</span> SPICA data sent — open the Co-Pilot to continue.
+      </div>
+    </div>
+
+    <!-- Final CTA -->
+    <div class="final-cta">
+      <div class="final-cta-text" id="r-cta-text">The score is the starting line.</div>
+      <div class="final-cta-sub" id="r-cta-sub">Every point below 80 represents a structural gap that suppresses enterprise value.</div>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+        <button class="cta-btn" onclick="bookCall()">Begin Governance Assessment →</button>
+        <button class="cta-btn secondary" onclick="resetAssessment()">Retake Assessment</button>
+      </div>
+    </div>
+
+  </div><!-- /screen-results -->
+
+</div><!-- /shell -->
+
+<script>
+'use strict';
+
+// ─── STATE ────────────────────────────────────────────────────────
+let mode       = 'founder'; // 'founder' | 'advisor'
+let answers    = [];
+let currentQ   = 0;
+let ctx        = { name:'', company:'', revenue:'', industry:'' };
+
+// ─── QUESTION BANK ────────────────────────────────────────────────
+// Domain:  S = Succession, P = Partner/Talent, I = Incentive, C = Capital, A = Advisory
+// Each option: { t: label, d: description, pts: score contribution }
+
+const QS = [
+  // ══ S — SUCCESSION READINESS (25 pts max) ══
+  {
+    domain: 'S', section: 'Succession Readiness',
+    text: 'If you stepped away from the business tomorrow for six months, what would happen?',
+    context: 'This is the single most revealing question in enterprise governance.',
+    options: [
+      { t: 'Business would operate normally', d: 'Leadership team owns the decisions and operations', pts: 10 },
+      { t: 'Moderate disruption — recoverable', d: 'Some gaps but the team could manage', pts: 7 },
+      { t: 'Significant disruption', d: 'Key decisions and relationships depend on me', pts: 4 },
+      { t: 'The business could not operate', d: 'I am the critical path for nearly everything', pts: 0 },
+    ],
+  },
+  {
+    domain: 'S', section: 'Succession Readiness',
+    text: 'Do you have a documented transition or succession plan?',
+    context: 'A plan that exists only in your head does not exist.',
+    options: [
+      { t: 'Yes — written, current, and reviewed', d: 'Updated within 24 months with advisors', pts: 8 },
+      { t: 'In progress — partial documentation', d: 'Drafted but not finalized or reviewed', pts: 5 },
+      { t: 'Informal understanding only', d: 'The team knows the general intent but nothing formal', pts: 2 },
+      { t: 'No plan exists', d: 'Have not addressed this yet', pts: 0 },
+    ],
+  },
+  {
+    domain: 'S', section: 'Succession Readiness',
+    text: 'How would you describe the depth of your leadership team?',
+    context: 'Buyer confidence tracks directly with leadership independence.',
+    options: [
+      { t: 'Strong — 3+ leaders who could run the business', d: 'Clear second-in-command with operational ownership', pts: 7 },
+      { t: 'Moderate — 1–2 capable leaders with gaps', d: 'Some capability but not full coverage', pts: 4 },
+      { t: 'Thin — limited depth beyond me', d: 'Capable employees but not leadership-level', pts: 1 },
+      { t: 'Founder-centric — I am the leadership team', d: 'No clear successor or operational deputy', pts: 0 },
+    ],
+  },
+
+  // ══ P — PARTNER / TALENT STABILITY (20 pts max) ══
+  {
+    domain: 'P', section: 'Partner & Talent Stability',
+    text: 'What percentage of your key client relationships depend primarily on you personally?',
+    context: 'Personal client dependency is the most common hidden valuation discount.',
+    options: [
+      { t: 'Less than 20%', d: 'Relationships are institutionalized, not personal', pts: 10 },
+      { t: '20–50%', d: 'Mix of institutional and founder relationships', pts: 6 },
+      { t: '50–75%', d: 'Most clients know me and expect my involvement', pts: 3 },
+      { t: 'Over 75%', d: 'Virtually all key relationships run through me', pts: 0 },
+    ],
+  },
+  {
+    domain: 'P', section: 'Partner & Talent Stability',
+    text: 'If your top two key employees resigned today, how long would it take to replace their effectiveness?',
+    context: 'Key talent flight risk is the second most common valuation suppressor.',
+    options: [
+      { t: 'Under 3 months', d: 'Clear job descriptions, bench strength, and recruiting pipeline', pts: 10 },
+      { t: '3–6 months', d: 'Could manage but there would be real disruption', pts: 6 },
+      { t: '6–12 months', d: 'They hold significant institutional knowledge', pts: 3 },
+      { t: 'Over 12 months — or possibly never', d: 'Their departure would materially impair the business', pts: 0 },
+    ],
+  },
+
+  // ══ I — INCENTIVE ARCHITECTURE (15 pts max) ══
+  {
+    domain: 'I', section: 'Incentive Architecture',
+    text: 'Do your key leaders have formal long-term incentive agreements?',
+    context: 'Buyers pay premiums for businesses with retention architecture already in place.',
+    options: [
+      { t: 'Yes — SERP, NQDC, or phantom equity agreements', d: 'Formal agreements with vesting and retention provisions', pts: 10 },
+      { t: 'Informal bonus arrangements only', d: 'Performance bonuses but no long-term agreements', pts: 5 },
+      { t: 'No structured incentives beyond salary', d: 'Standard compensation only', pts: 1 },
+      { t: 'No formal arrangements of any kind', d: 'Retention relies entirely on relationship', pts: 0 },
+    ],
+  },
+  {
+    domain: 'I', section: 'Incentive Architecture',
+    text: 'Are key leaders financially rewarded for growing enterprise value — not just their own performance?',
+    context: 'Aligned incentives are what separate a management team from a group of employees.',
+    options: [
+      { t: 'Yes — equity, phantom equity, or value-based bonuses', d: 'Compensation tied directly to enterprise value growth', pts: 5 },
+      { t: 'Partially — some performance linkage', d: 'Revenue or EBITDA targets but not enterprise value', pts: 3 },
+      { t: 'No — compensation is salary and discretionary bonus', d: 'No formal link between pay and business value', pts: 0 },
+    ],
+  },
+
+  // ══ C — CAPITAL INDEPENDENCE (20 pts max) ══
+  {
+    domain: 'C', section: 'Capital Independence',
+    text: 'What percentage of your personal net worth is currently tied to the business?',
+    context: 'Concentration in a single illiquid asset is the defining financial risk for most founders.',
+    options: [
+      { t: 'Under 25%', d: 'Diversified personal balance sheet independent of the business', pts: 10 },
+      { t: '25–50%', d: 'Business is significant but not dominant', pts: 7 },
+      { t: '50–75%', d: 'Business represents the majority of my wealth', pts: 3 },
+      { t: 'Over 75%', d: 'Nearly all of my net worth is in this business', pts: 0 },
+    ],
+  },
+  {
+    domain: 'C', section: 'Capital Independence',
+    text: 'If the business were sold today, would the net proceeds fund your long-term personal financial goals?',
+    context: 'This is the Retirement Income Sufficiency question — the core of the Owner Decoupling Framework™.',
+    options: [
+      { t: 'Yes — definitively', d: 'We have modeled this and it funds my goals comfortably', pts: 10 },
+      { t: 'Probably, but it has not been confirmed', d: 'Reasonable assumption but no formal analysis', pts: 6 },
+      { t: 'Uncertain — depends on valuation and timing', d: 'Market conditions and timing matter significantly', pts: 3 },
+      { t: 'Unlikely at current valuation', d: 'The business needs to grow before sale proceeds are sufficient', pts: 0 },
+    ],
+  },
+
+  // ══ A — ADVISORY ALIGNMENT (20 pts max) ══
+  {
+    domain: 'A', section: 'Advisory Alignment',
+    text: 'Which advisors currently support your business decisions?',
+    context: 'Fragmented advisory relationships are nearly as common as the risks they fail to address.',
+    options: [
+      { t: 'Integrated team — CPA, attorney, financial advisor, and governance advisor', d: 'All advisors meet and coordinate strategy', pts: 10 },
+      { t: 'Multiple advisors — occasionally coordinating', d: 'Each is competent but they rarely talk to each other', pts: 6 },
+      { t: 'CPA and attorney only', d: 'Transactional advisors but no proactive strategy', pts: 3 },
+      { t: 'No structured advisory relationships', d: 'Managing without formal professional guidance', pts: 0 },
+    ],
+  },
+  {
+    domain: 'A', section: 'Advisory Alignment',
+    text: 'Do you have a funded buy-sell agreement with your partners or co-owners?',
+    context: 'An unfunded buy-sell is a document that creates a promise no one can keep.',
+    options: [
+      { t: 'Yes — written, funded, and current', d: 'Formally documented, funded with insurance, reviewed within 3 years', pts: 10 },
+      { t: 'Written but unfunded', d: 'Agreement exists but not backed by insurance or capital', pts: 5 },
+      { t: 'Informal understanding between owners', d: 'Agreement in principle but not documented', pts: 2 },
+      { t: 'No agreement or no partners', d: 'Sole owner or no buy-sell in place', pts: 0 },
+    ],
+  },
+
+  // ─── SUPPLEMENTAL (context questions, unscored) ───
+  // These add nuance to the AI brief but don't affect the SPICA score directly
+  {
+    domain: 'CTX', section: 'Exit Timing Context',
+    text: 'When do you expect to reduce or exit your involvement in the business?',
+    context: 'Timing context shapes the urgency and sequencing of governance work.',
+    options: [
+      { t: 'Within 3 years', d: 'Near-term transition horizon', pts: 0 },
+      { t: '3–5 years', d: 'Medium-term planning window', pts: 0 },
+      { t: '5–10 years', d: 'Longer runway for governance development', pts: 0 },
+      { t: 'No clear timeline yet', d: 'Still in active growth mode', pts: 0 },
+    ],
+  },
+  {
+    domain: 'CTX', section: 'Exit Timing Context',
+    text: 'What does a successful exit look like for you?',
+    context: 'Defining the outcome shapes the governance priorities.',
+    options: [
+      { t: 'Full sale to third-party buyer', d: 'Strategic or private equity acquisition', pts: 0 },
+      { t: 'Management or family buyout', d: 'Transfer to insiders who know the business', pts: 0 },
+      { t: 'ESOP or employee ownership', d: 'Preserve culture and reward employees', pts: 0 },
+      { t: 'No exit — generational transition', d: 'Passing to the next generation', pts: 0 },
+    ],
+  },
+  {
+    domain: 'CTX', section: 'Business Context',
+    text: 'What is your company\'s approximate annual revenue?',
+    context: '',
+    options: [
+      { t: '$2M – $5M', d: '', pts: 0 },
+      { t: '$5M – $10M', d: '', pts: 0 },
+      { t: '$10M – $20M', d: '', pts: 0 },
+      { t: 'Over $20M', d: '', pts: 0 },
+    ],
+  },
+  {
+    domain: 'CTX', section: 'Business Context',
+    text: 'Which of the following represents the most significant concern you face today?',
+    context: 'Honest answer here makes the rest of this conversation more useful.',
+    options: [
+      { t: 'Succession and leadership continuity', d: '', pts: 0 },
+      { t: 'Key executive retention and flight risk', d: '', pts: 0 },
+      { t: 'Personal financial readiness for transition', d: '', pts: 0 },
+      { t: 'Business valuation and timing of exit', d: '', pts: 0 },
+    ],
+  },
+  {
+    domain: 'CTX', section: 'Risk & Protection',
+    text: 'Do you have a funded continuity plan for unexpected events — disability, death, or sudden departure?',
+    context: 'The catastrophic scenario most founders have not planned for.',
+    options: [
+      { t: 'Yes — fully funded and documented', d: 'Buy-sell, key-person insurance, disability coverage', pts: 0 },
+      { t: 'Partially in place', d: 'Some coverage but not comprehensive', pts: 0 },
+      { t: 'Informal understanding — not funded', d: 'People know what should happen but it is not executable', pts: 0 },
+      { t: 'No plan in place', d: 'Have not addressed this exposure', pts: 0 },
+    ],
+  },
+  {
+    domain: 'CTX', section: 'Risk & Protection',
+    text: 'How confident are you that the business could operate independently without you today?',
+    context: 'Scale of 1–4 where 4 = completely operationally independent.',
+    options: [
+      { t: '4 — Fully independent', d: 'Governed enterprise: operates, grows, and makes decisions without me', pts: 0 },
+      { t: '3 — Largely independent', d: 'Transitioning: most operations run without me', pts: 0 },
+      { t: '2 — Partially dependent', d: 'Founder-reliant: key decisions and relationships need me', pts: 0 },
+      { t: '1 — Critically dependent', d: 'I am operationally essential today', pts: 0 },
+    ],
+  },
+  {
+    domain: 'CTX', section: 'Risk & Protection',
+    text: 'Have your advisors discussed pre-sale tax planning strategies with you?',
+    context: 'Tax planning at sale is the single largest lever most founders never pull.',
+    options: [
+      { t: 'Yes — active strategy in place', d: 'QSBS, installment sale, CRT, or Cash Balance Plan modeled', pts: 0 },
+      { t: 'Discussed but not implemented', d: 'Aware of options but no formal plan', pts: 0 },
+      { t: 'Aware it exists but not addressed', d: 'Know it matters but not yet on the agenda', pts: 0 },
+      { t: 'Not on my radar', d: 'First time considering this', pts: 0 },
+    ],
+  },
+];
+
+// Total scored questions: 10 (CTX questions don't contribute to SPICA score)
+const SCORED_QS = QS.filter(q => q.domain !== 'CTX');
+
+// ─── DOMAIN CONFIG ────────────────────────────────────────────────
+const DOMAIN_CFG = {
+  S: { label: 'Succession Readiness', max: 25, color: '#C45C5C',
+    mapTo: { decision: 0.55, leadership: 0.45 },
+    solution: { red: 'Leadership Architecture + Succession Plan', amber: 'Leadership Depth Review', green: null }
+  },
+  P: { label: 'Partner & Talent Stability', max: 20, color: '#4A90C4',
+    mapTo: { talent: 1.0 },
+    solution: { red: 'Executive SERP + Retention Architecture', amber: 'NQDC / Retention Bonus Program', green: null }
+  },
+  I: { label: 'Incentive Architecture', max: 15, color: '#C4943A',
+    mapTo: { comp: 1.0 },
+    solution: { red: 'Compensation Benchmarking + LTI Design', amber: 'Phantom Equity + Performance Plan', green: null }
+  },
+  C: { label: 'Capital Independence', max: 20, color: '#5C9E6A',
+    mapTo: { pension: 0.65, liquidity: 0.35 },
+    solution: { red: 'RISD Analysis + SERP / Cash Balance Plan', amber: 'Retirement Gap Analysis', green: null }
+  },
+  A: { label: 'Advisory Alignment', max: 20, color: '#9B7DC4',
+    mapTo: { decision: 0.30, pension: 0.10, exit: 0.60 },
+    solution: { red: 'ECG Governance Retainer + Advisory Integration', amber: 'Advisory Coordination Session', green: null }
+  },
+};
+
+// ─── SCORE BAND CONFIG ────────────────────────────────────────────
+const BANDS = [
+  { min: 80, max: 100, label: 'Transition Ready',       color: '#5C9E6A', tagline: 'Your enterprise is structurally prepared for transition. Governance is protecting enterprise value.',       cta: 'Maintain and optimize your governance architecture.' },
+  { min: 60, max: 79,  label: 'Structurally Exposed',   color: '#4A90C4', tagline: 'Solid fundamentals with material structural gaps that a buyer or successor will identify.',              cta: 'Two or three focused governance initiatives close the gap significantly.' },
+  { min: 40, max: 59,  label: 'Exit Risk Emerging',     color: '#C4943A', tagline: 'Structural weaknesses are accumulating. The gap between current valuation and potential is widening.',   cta: 'Governance intervention now delivers measurable enterprise value within 18 months.' },
+  { min: 0,  max: 39,  label: 'High Transition Risk',   color: '#C45C5C', tagline: 'Significant structural exposure across multiple domains. The business is not prepared for transition.',  cta: 'Immediate governance engagement is the highest-return initiative available to you.' },
+];
+
+// ─── KERA DOMAIN CROSSWALK ────────────────────────────────────────
+// Maps SPICA raw domain scores (0–100 normalized) to KERA domain pre-fills
+function buildKeraCrosswalk(domainScores100) {
+  const kera = {};
+  Object.entries(DOMAIN_CFG).forEach(([spicaDom, cfg]) => {
+    const score = domainScores100[spicaDom] || 0;
+    Object.entries(cfg.mapTo).forEach(([keraDom, weight]) => {
+      kera[keraDom] = (kera[keraDom] || 0) + score * weight;
+    });
+  });
+  // Round and clamp
+  Object.keys(kera).forEach(k => {
+    kera[k] = Math.min(100, Math.round(kera[k]));
+  });
+  return kera;
+}
+
+// ─── UTILITIES ────────────────────────────────────────────────────
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function bandFor(score) {
+  return BANDS.find(b => score >= b.min && score <= b.max) || BANDS[BANDS.length - 1];
+}
+
+function setMode(m) {
+  mode = m;
+  document.getElementById('btn-founder').classList.toggle('active', m === 'founder');
+  document.getElementById('btn-advisor').classList.toggle('active', m === 'advisor');
+  document.getElementById('advisor-context').style.display = m === 'advisor' ? 'block' : 'none';
+  document.getElementById('intro-body').textContent = m === 'advisor'
+    ? 'Advisor-led mode: enter client context below, then walk through the assessment together. SPICA scores, KERA pre-fills, and the Founder Intelligence Brief all transfer directly to the Co-Pilot.'
+    : 'The SPICA Founder Score™ measures the structural readiness of your business for transition — not whether you want to sell, but whether your enterprise is architecturally prepared. Eight minutes. Five domains. A score that tells you exactly where the risk lives.';
+}
+
+// ─── ASSESSMENT FLOW ──────────────────────────────────────────────
+function startAssessment() {
+  if (mode === 'advisor') {
+    ctx.name     = document.getElementById('ctx-name').value.trim();
+    ctx.company  = document.getElementById('ctx-company').value.trim();
+    ctx.revenue  = document.getElementById('ctx-revenue').value.trim();
+    ctx.industry = document.getElementById('ctx-industry').value.trim();
+  }
+  answers  = new Array(QS.length).fill(null);
+  currentQ = 0;
+  document.getElementById('progress-wrap').style.display = 'block';
+  renderQuestion();
+  show('screen-question');
+}
+
+function renderQuestion() {
+  const q   = QS[currentQ];
+  const pct = Math.round(((currentQ) / QS.length) * 100);
+
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-count').textContent = `${currentQ + 1} / ${QS.length}`;
+  document.getElementById('progress-label').textContent = `${q.section}`;
+  document.getElementById('q-section-name').textContent = q.section;
+  document.getElementById('q-number').textContent = `Question ${currentQ + 1} of ${QS.length}`;
+  document.getElementById('q-text').textContent   = q.text;
+  document.getElementById('q-context').textContent = q.context;
+  document.getElementById('btn-back').disabled    = currentQ === 0;
+  document.getElementById('btn-back').style.opacity = currentQ === 0 ? '0.3' : '1';
+
+  const grid = document.getElementById('options-grid');
+  grid.innerHTML = '';
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn' + (answers[currentQ] === i ? ' selected' : '');
+    btn.innerHTML = `
+      <span class="opt-label">${opt.t}</span>
+      ${opt.d ? `<span class="opt-desc">${opt.d}</span>` : ''}
+      ${q.domain !== 'CTX' ? `<span class="opt-pts">${opt.pts} pts</span>` : ''}
+    `;
+    btn.onclick = () => selectOption(i);
+    grid.appendChild(btn);
+  });
+}
+
+function selectOption(i) {
+  answers[currentQ] = i;
+  // Briefly highlight selected
+  document.querySelectorAll('.opt-btn').forEach((b, idx) => {
+    b.classList.toggle('selected', idx === i);
+  });
+  // Auto-advance after brief pause
+  setTimeout(() => {
+    currentQ++;
+    if (currentQ >= QS.length) {
+      runAnalysis();
+    } else {
+      renderQuestion();
+    }
+  }, 280);
+}
+
+function goBack() {
+  if (currentQ > 0) { currentQ--; renderQuestion(); }
+}
+
+// ─── SCORE COMPUTATION ────────────────────────────────────────────
+function computeScores() {
+  const domainPts  = { S: 0, P: 0, I: 0, C: 0, A: 0 };
+  const domainMax  = { S: 25, P: 20, I: 15, C: 20, A: 20 };
+
+  QS.forEach((q, i) => {
+    if (q.domain === 'CTX' || answers[i] == null) return;
+    domainPts[q.domain] += q.options[answers[i]].pts;
+  });
+
+  const domainScoresPct = {}; // 0–100 normalized
+  Object.keys(domainPts).forEach(d => {
+    domainScoresPct[d] = Math.round((domainPts[d] / domainMax[d]) * 100);
+  });
+
+  const spica = Object.values(domainPts).reduce((s, v) => s + v, 0); // 0–100
+
+  // Gather context answers
+  const ctxAnswers = {};
+  QS.forEach((q, i) => {
+    if (q.domain === 'CTX' && answers[i] != null) {
+      ctxAnswers[q.text.slice(0, 40)] = q.options[answers[i]].t;
+    }
+  });
+
+  return { spica, domainPts, domainScoresPct, ctxAnswers };
+}
+
+// ─── AI ANALYSIS ─────────────────────────────────────────────────
+async function runAnalysis() {
+  show('screen-loading');
+  document.getElementById('progress-fill').style.width = '96%';
+  document.getElementById('progress-label').textContent = 'Generating analysis…';
+
+  const loadMsgs = [
+    'Mapping succession architecture…',
+    'Scoring incentive alignment…',
+    'Calculating capital exposure…',
+    'Building Founder Intelligence Brief…',
+    'Mapping KERA domain crosswalks…',
+  ];
+  let mi = 0;
+  const msgEl    = document.getElementById('loading-msg');
+  const msgTimer = setInterval(() => {
+    mi = (mi + 1) % loadMsgs.length;
+    msgEl.textContent = loadMsgs[mi];
+  }, 1800);
+
+  const { spica, domainPts, domainScoresPct, ctxAnswers } = computeScores();
+  const band = bandFor(spica);
+
+  // Build answer block for AI
+  const answerBlock = QS.map((q, i) => {
+    if (answers[i] == null) return null;
+    const opt = q.options[answers[i]];
+    const pts = q.domain !== 'CTX' ? ` [${opt.pts} pts]` : '';
+    return `[${q.domain}] ${q.text}\n→ ${opt.t}${pts}`;
+  }).filter(Boolean).join('\n\n');
+
+  const domainSummary = Object.entries(domainPts).map(([d, pts]) => {
+    const pct = domainScoresPct[d];
+    const status = pct >= 67 ? 'GREEN' : pct >= 34 ? 'YELLOW' : 'RED';
+    return `${DOMAIN_CFG[d].label}: ${pts}/${DOMAIN_CFG[d].max} pts (${pct}/100 normalized, ${status})`;
+  }).join('\n');
+
+  const systemPrompt = `You are the ECG Diagnostic Co-Pilot™, generating a Founder Intelligence Brief based on SPICA Founder Score™ results.
+
+Tone: Board-level strategic advisor. Direct. Intellectually rigorous. Zero filler. Speak to this specific founder based on their exact answers.
+
+SPICA FRAMEWORK:
+S = Succession Readiness (25 pts max)
+P = Partner / Talent Stability (20 pts max)
+I = Incentive Architecture (15 pts max)
+C = Capital Independence (20 pts max)
+A = Advisory Alignment (20 pts max)
+
+Score bands: 80–100 = Transition Ready | 60–79 = Structurally Exposed | 40–59 = Exit Risk Emerging | 0–39 = High Transition Risk
+
+Write a precise 3-paragraph Founder Intelligence Brief:
+
+Paragraph 1: What the specific answer pattern reveals about the structural condition of this business. Cite specific domain patterns, not generic statements. Be honest about severity.
+
+Paragraph 2: The economic consequence of the current structural condition — what it means for enterprise value, exit multiple, and timeline flexibility. Reference specific SPICA domains by name.
+
+Paragraph 3: The single highest-leverage governance action available right now and why it unlocks the others.
+
+Rules:
+- Use "you" and "your business" throughout
+- Do NOT mention ECG, fees, services, or products
+- No bullet points. Flowing paragraphs only.
+- Under 280 words total.
+- If the situation is serious, say so plainly. Do not soften the message.`;
+
+  const userPrompt = `SPICA Founder Score: ${spica}/100 — ${band.label}
+
+Domain breakdown:
+${domainSummary}
+
+Full answer record:
+${answerBlock}
+
+${ctx.company ? `Company context: ${ctx.company} | ${ctx.industry || ''} | ${ctx.revenue || ''}` : ''}
+
+Write the Founder Intelligence Brief.`;
+
+  let brief = '';
+  try {
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 700,
+        system: systemPrompt,
+        messages: [{ role: 'user', content: userPrompt }],
+      }),
+    });
+    const data = await resp.json();
+    brief = data.content?.[0]?.text?.trim() || '';
+  } catch(e) {
+    brief = 'Your SPICA assessment has been analyzed. The domain breakdown below identifies the specific structural exposures in your transition architecture.';
+  }
+
+  clearInterval(msgTimer);
+  renderResults(spica, domainPts, domainScoresPct, band, brief, ctxAnswers);
+}
+
+// ─── RENDER RESULTS ───────────────────────────────────────────────
+function renderResults(spica, domainPts, domainScoresPct, band, brief, ctxAnswers) {
+  document.getElementById('progress-fill').style.width = '100%';
+  document.getElementById('progress-label').textContent = 'Assessment complete';
+
+  // Hero
+  document.getElementById('r-archetype').textContent = band.label;
+  document.getElementById('r-archetype').style.color = band.color;
+  document.getElementById('r-tagline').textContent   = band.tagline;
+  document.getElementById('r-score').innerHTML = `${spica}<span class="score-denom">/100</span>`;
+  document.getElementById('r-score').style.color = band.color;
+
+  const bandEl = document.getElementById('r-band');
+  bandEl.textContent      = band.label;
+  bandEl.style.color      = band.color;
+  bandEl.style.background = band.color + '18';
+  bandEl.style.borderColor = band.color + '50';
+
+  // Category breakdown
+  const grid = document.getElementById('breakdown-grid');
+  grid.innerHTML = '';
+  Object.entries(DOMAIN_CFG).forEach(([domKey, cfg]) => {
+    const raw  = domainPts[domKey];
+    const pct  = domainScoresPct[domKey];
+    const col  = pct >= 67 ? '#5C9E6A' : pct >= 34 ? '#C4943A' : '#C45C5C';
+    const card = document.createElement('div');
+    card.className = 'cat-card';
+    card.innerHTML = `
+      <div class="cat-header">
+        <div>
+          <div class="cat-label">${domKey} · ${Math.round((cfg.max/100)*100)}% weight</div>
+          <div class="cat-name">${cfg.label}</div>
+        </div>
+        <div class="cat-score" style="color:${col}">${raw}<span style="font-size:14px;color:var(--text-muted)">/${cfg.max}</span></div>
+      </div>
+      <div class="cat-bar">
+        <div class="cat-bar-fill" style="width:${(raw/cfg.max)*100}%;background:${col}"></div>
+      </div>
+      <div class="cat-desc" style="margin-top:8px;font-size:11px;color:${col};font-weight:600;">
+        ${pct >= 67 ? '✓ Well-positioned' : pct >= 34 ? '⚠ Exposure present' : '✕ Material gap'}
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+  // Span the last card if odd count
+  if (Object.keys(DOMAIN_CFG).length % 2 !== 0) {
+    grid.lastChild.style.gridColumn = 'span 2';
+  }
+
+  // Typewriter brief
+  const briefEl = document.getElementById('r-brief');
+  briefEl.textContent = '';
+  briefEl.classList.add('typing');
+  typeWriter(briefEl, brief, 0);
+
+  // Exposure table
+  const expWrap = document.getElementById('exposure-table');
+  expWrap.innerHTML = `
+    <div class="exposure-row" style="background:var(--navy-4);font-size:10px;text-transform:uppercase;letter-spacing:0.08em;">
+      <div style="color:var(--text-muted)">Domain</div>
+      <div style="color:var(--text-muted)">Finding</div>
+      <div style="color:var(--text-muted);text-align:right">ECG Solution</div>
+    </div>
+  `;
+  Object.entries(DOMAIN_CFG).forEach(([domKey, cfg]) => {
+    const pct  = domainScoresPct[domKey];
+    const band = pct >= 67 ? 'green' : pct >= 34 ? 'amber' : 'red';
+    const col  = pct >= 67 ? 'var(--green)' : pct >= 34 ? 'var(--amber)' : 'var(--red)';
+    const sol  = cfg.solution[band];
+    if (!sol && band === 'green') return; // skip green domains
+    const finding = band === 'red'
+      ? `Material gap — ${cfg.label} is below institutional standard`
+      : `Partial exposure — ${cfg.label} requires attention`;
+    const row = document.createElement('div');
+    row.className = 'exposure-row';
+    row.innerHTML = `
+      <div class="exp-domain" style="color:${col}">${cfg.label}</div>
+      <div class="exp-finding">${finding}</div>
+      <div class="exp-solution" style="color:${col}">${sol}</div>
+    `;
+    expWrap.appendChild(row);
+  });
+
+  // CTA
+  document.getElementById('r-cta-text').textContent = band.cta;
+
+  // Populate context name in CTA if advisor mode
+  if (ctx.name || ctx.company) {
+    document.getElementById('r-cta-sub').textContent =
+      `${ctx.name || ctx.company} — SPICA Founder Score™ ${spica}/100`;
+  }
+
+  show('screen-results');
+}
+
+// ─── CO-PILOT EXPORT ──────────────────────────────────────────────
+function exportToCopilot() {
+  const { spica, domainPts, domainScoresPct } = computeScores();
+  const keraPreFills = buildKeraCrosswalk(domainScoresPct);
+
+  // Add exit domain if horizon is short (≤ 3 years)
+  const horizonIdx = QS.findIndex(q => q.text.includes('reduce or exit'));
+  if (horizonIdx >= 0 && answers[horizonIdx] <= 1) {
+    keraPreFills.exit = Math.round(domainScoresPct.A * 0.60 + domainScoresPct.S * 0.40);
+  }
+
+  // ── SPICA-specific payload (persists in ecg_spica_import — not overwritten by ODD v2)
+  const spicaPayload = {
+    source:          'spica',
+    timestamp:       Date.now(),
+    mode,
+    spicaScore:      spica,
+    spicaBand:       bandFor(spica).label,
+    domainPts,
+    domainScoresPct,
+    keraScores:      keraPreFills,
+    founderBrief:    document.getElementById('r-brief').textContent,
+    context:         ctx,
+    answers: QS.map((q, i) => ({
+      domain:   q.domain,
+      question: q.text,
+      answer:   answers[i] != null ? q.options[answers[i]].t : null,
+      pts:      answers[i] != null ? q.options[answers[i]].pts : null,
+    })),
+  };
+
+  // ── Co-Pilot Step 3 import payload (writes to ecg_diagnostic_import — same key ODD v2 uses)
+  // This pre-fills KERA sliders when advisor opens Co-Pilot next
+  const keraImportPayload = {
+    source:      'spica',
+    timestamp:   Date.now(),
+    mode,
+    keraScores:  keraPreFills,
+    archetype:   bandFor(spica).label,
+    depScore:    spica,
+    founderBrief: document.getElementById('r-brief').textContent,
+    context:     ctx,
+  };
+
+  const writes = [
+    window.storage.set('ecg_spica_import',      JSON.stringify(spicaPayload)),
+    window.storage.set('ecg_diagnostic_import', JSON.stringify(keraImportPayload)),
+  ];
+
+  Promise.all(writes)
+    .then(() => {
+      onExportSuccess();
+    })
+    .catch(() => fallbackExport(spicaPayload));
+}
+
+function onExportSuccess() {
+  // Update button state
+  document.getElementById('btn-export').disabled    = true;
+  document.getElementById('btn-export').textContent = '✓ Sent';
+  document.getElementById('btn-export').style.opacity = '0.6';
+
+  // Show confirmation + ODD v2 routing button
+  const sentEl = document.getElementById('export-sent');
+  sentEl.innerHTML = `
+    <div style="display:flex;flex-direction:column;gap:12px;width:100%;">
+      <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--green);">
+        <span>✓</span>
+        <span>SPICA data written to two storage keys — Co-Pilot will pre-fill KERA sliders automatically.</span>
+      </div>
+      <div style="background:var(--navy-3);border:1px solid var(--border-mid);border-radius:var(--r-sm);padding:14px 16px;">
+        <div style="font-size:10px;color:var(--gold);text-transform:uppercase;letter-spacing:0.08em;font-weight:700;margin-bottom:6px;">Two paths forward</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px;">
+          <button class="cta-btn" onclick="routeToODD()" style="font-size:13px;padding:10px 22px;">
+            → Owner Dependency Diagnostic™
+          </button>
+          <button class="cta-btn" onclick="routeToCoPilot()" style="font-size:13px;padding:10px 22px;background:transparent;border:1px solid var(--gold-border);color:var(--gold);">
+            → ECG Diagnostic Co-Pilot™
+          </button>
+        </div>
+        <div style="font-size:11px;color:var(--text-muted);margin-top:10px;line-height:1.6;">
+          <strong style="color:var(--text-sec);">Owner Dependency Diagnostic™</strong> — 8-question depth assessment, value curve output, advisor meeting brief.<br>
+          <strong style="color:var(--text-sec);">ECG Diagnostic Co-Pilot™</strong> — Full LBS import, Monte Carlo RISD™, KERA scoring, solution recommendations.
+        </div>
+      </div>
+    </div>
+  `;
+  sentEl.style.display = 'block';
+}
+
+function fallbackExport(payload) {
+  const sentEl = document.getElementById('export-sent');
+  sentEl.innerHTML = '<span style="color:var(--amber);">⚠</span><span style="color:var(--text-muted);font-size:12px;margin-left:6px;">Storage unavailable — note SPICA scores for manual entry into Co-Pilot.</span>';
+  sentEl.style.display = 'flex';
+}
+
+// ─── ROUTING TO DOWNSTREAM TOOLS ──────────────────────────────────
+function routeToODD() {
+  // TODO: Replace with deployed URL of ECG_Owner_Dependency_Diagnostic_v2.html
+  const url = 'ECG_Owner_Dependency_Diagnostic_v2.html';
+  window.open(url, '_blank');
+}
+
+function routeToCoPilot() {
+  // TODO: Replace with deployed URL of ECG_Diagnostic_Copilot_v6
+  const url = 'ECG_Diagnostic_Copilot_v6.html';
+  window.open(url, '_blank');
+}
+
+// ─── UTILITIES ────────────────────────────────────────────────────
+function typeWriter(el, text, i) {
+  if (i < text.length) {
+    el.textContent += text.charAt(i);
+    setTimeout(() => typeWriter(el, text, i + 1), 13);
+  } else {
+    el.classList.remove('typing');
+  }
+}
+
+function bookCall() {
+  // TODO: Replace with Calendly URL before launch
+  window.open('https://calendly.com/YOUR_LINK_HERE', '_blank');
+}
+
+function resetAssessment() {
+  answers  = new Array(QS.length).fill(null);
+  currentQ = 0;
+  document.getElementById('progress-fill').style.width = '0%';
+  document.getElementById('export-sent').style.display = 'none';
+  document.getElementById('btn-export').disabled = false;
+  document.getElementById('btn-export').textContent = 'Send to Co-Pilot →';
+  document.getElementById('btn-export').style.opacity = '1';
+  document.getElementById('progress-wrap').style.display = 'none';
+  show('screen-intro');
+}
+</script>
+</body>
+</html>
